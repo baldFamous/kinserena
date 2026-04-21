@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand-accent: #2563EB;
+  --color-brand-action: #0D9488;
+  --color-brand-action-hover: #0F766E;
+  --color-background-light: #F9FAFB;
+  --color-text-dark: #1E293B;
+  --color-text-muted: #475569;
+  
+  --font-sans: var(--font-inter);
+}
+
+:root {
+  --background: var(--color-background-light);
+  --foreground: var(--color-text-dark);
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  scroll-behavior: smooth;
+}
