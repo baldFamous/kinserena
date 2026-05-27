@@ -13,7 +13,7 @@ export default function Home() {
         <Hero />
         <Pathologies />
         <SocialProof />
-        {/*<BookingForm />*/}
+        <BookingForm />
       </main>
       <Footer />
     </>

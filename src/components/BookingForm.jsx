@@ -1,38 +1,46 @@
 "use client";
 
 import { useState } from "react";
-import { Send, Calendar, Clock, User, Phone } from "lucide-react";
+import { Send, Calendar, Clock, User, Phone, Mail } from "lucide-react";
 
 export default function BookingForm() {
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
+    email: "",
     service: "",
     date: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState(null);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
     
-    // Simulate API call / form processing
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const response = await fetch("/api/appointments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      
+      if (!response.ok) throw new Error("Error al enviar el formulario");
+      
       setSuccess(true);
-      
-      // WhatsApp Redirect
-      const phoneTo = "56900000000"; // Placeholder
-      const text = `Hola, mi nombre es ${formData.name}. Necesito agendar para ${formData.service || "Evaluación General"}. Teléfono de contacto: ${formData.phone}. Fecha de preferencia: ${formData.date || "Lo antes posible"}`;
-      const waUrl = `https://wa.me/${phoneTo}?text=${encodeURIComponent(text)}`;
-      
-      window.open(waUrl, "_blank");
-    }, 1200);
+      setFormData({ name: "", phone: "", email: "", service: "", date: "" });
+    } catch (err) {
+      console.error(err);
+      setError("Hubo un problema al solicitar tu hora. Por favor, intenta de nuevo.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -76,14 +84,19 @@ export default function BookingForm() {
                 <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-2">
                   <Send size={28} />
                 </div>
-                <h4 className="text-2xl font-bold text-text-dark">¡Formulario Enviado!</h4>
-                <p className="text-text-muted">Te estamos redirigiendo a WhatsApp para confirmar los detalles de tu cita.</p>
+                <h4 className="text-2xl font-bold text-text-dark">¡Solicitud Enviada!</h4>
+                <p className="text-text-muted">Hemos recibido tu solicitud de cita. Nos pondremos en contacto contigo pronto para confirmarla.</p>
                 <button onClick={() => setSuccess(false)} className="text-brand-accent font-medium hover:underline mt-4">
                   Agendar otra cita
                 </button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
+                {error && (
+                  <div className="p-3 bg-red-50 text-red-600 text-sm rounded-xl border border-red-100">
+                    {error}
+                  </div>
+                )}
                 <div>
                   <label className="block text-sm font-medium text-text-dark mb-1">Nombre Completo</label>
                   <div className="relative">
@@ -102,21 +115,40 @@ export default function BookingForm() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-text-dark mb-1">Teléfono o WhatsApp</label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-                      <Phone size={18} />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-sm font-medium text-text-dark mb-1">Teléfono o WhatsApp</label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <Phone size={18} />
+                      </div>
+                      <input
+                        type="tel"
+                        name="phone"
+                        required
+                        value={formData.phone}
+                        onChange={handleChange}
+                        className="pl-10 block w-full rounded-xl border border-gray-200 py-3 px-4 focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none transition-all"
+                        placeholder="+56 9 1234 5678"
+                      />
                     </div>
-                    <input
-                      type="tel"
-                      name="phone"
-                      required
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="pl-10 block w-full rounded-xl border border-gray-200 py-3 px-4 focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none transition-all"
-                      placeholder="+56 9 1234 5678"
-                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-text-dark mb-1">Correo Electrónico</label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <Mail size={18} />
+                      </div>
+                      <input
+                        type="email"
+                        name="email"
+                        required
+                        value={formData.email}
+                        onChange={handleChange}
+                        className="pl-10 block w-full rounded-xl border border-gray-200 py-3 px-4 focus:ring-2 focus:ring-brand-accent focus:border-brand-accent outline-none transition-all"
+                        placeholder="tu@correo.com"
+                      />
+                    </div>
                   </div>
                 </div>
 
