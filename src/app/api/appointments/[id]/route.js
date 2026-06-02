@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { sendAppointmentApprovalEmail } from "@/lib/email";
 
 export async function PATCH(request, props) {
   try {
+    const cookieStore = await cookies();
+    if (!cookieStore.has("admin_auth")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const params = await props.params;
     const id = params.id;
     const body = await request.json();

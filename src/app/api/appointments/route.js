@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { sendNewAppointmentAdminEmail } from "@/lib/email";
 
 export async function GET() {
   try {
+    const cookieStore = await cookies();
+    if (!cookieStore.has("admin_auth")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const appointments = await prisma.appointment.findMany({
       orderBy: { createdAt: "desc" },
     });
@@ -36,6 +43,15 @@ export async function POST(request) {
         service: service || "Evaluación General",
         date: date || "Lo antes posible",
       },
+    });
+
+    // Notify Admin asynchronously
+    sendNewAppointmentAdminEmail({
+      name: appointment.name,
+      phone: appointment.phone,
+      email: appointment.email,
+      date: appointment.date,
+      service: appointment.service,
     });
 
     return NextResponse.json(appointment, { status: 201 });

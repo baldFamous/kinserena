@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Calendar, Clock, User, Phone, Mail, CheckCircle, XCircle } from "lucide-react";
 
 export default function AdminPanel() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const router = useRouter();
 
   useEffect(() => {
     fetchAppointments();
@@ -15,6 +17,10 @@ export default function AdminPanel() {
   const fetchAppointments = async () => {
     try {
       const response = await fetch("/api/appointments");
+      if (response.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
       if (!response.ok) throw new Error("Failed to fetch appointments");
       const data = await response.json();
       setAppointments(data);
@@ -33,6 +39,11 @@ export default function AdminPanel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: newStatus }),
       });
+      
+      if (response.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
       
       if (!response.ok) throw new Error("Failed to update status");
       
